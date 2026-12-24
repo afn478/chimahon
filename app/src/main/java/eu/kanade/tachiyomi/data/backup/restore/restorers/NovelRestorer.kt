@@ -236,6 +236,12 @@ class NovelRestorer(
 
         val currentCategories = runCatching { novelCategoryRepository.getAll() }.getOrNull().orEmpty()
         backupCategories.forEach { backupCategory ->
+            // Only the default category has a negative order. Its id and name changed over time, so
+            // matching by those would add a second one.
+            if (backupCategory.order < 0) {
+                categoryIdMap[backupCategory.id] = NovelCategory.UNCATEGORIZED_ID
+                return@forEach
+            }
             val existing = currentCategories.firstOrNull {
                 it.id.toString() == backupCategory.id || categoryKey(it.name) == categoryKey(backupCategory.name)
             }
